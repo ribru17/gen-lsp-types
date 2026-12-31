@@ -535,11 +535,18 @@ fn main() {
         compile_error!("Features 'url' and 'fluent-uri' are mutually exclusive and cannot be enabled together.");
     };
 
+    let mut provider_fields = HashMap::new();
     let structures = model
         .structures
         .into_iter()
         .filter_map(|structure| {
-            render_structure(structure, &structs_map, &enums_map, &type_aliases_map)
+            render_structure(
+                &mut provider_fields,
+                structure,
+                &structs_map,
+                &enums_map,
+                &type_aliases_map,
+            )
         })
         .collect::<Vec<_>>();
 
@@ -568,7 +575,12 @@ fn main() {
         .map(render_notification)
         .collect::<Vec<_>>();
 
-    let enum_ors = render_enum_ors(&structs_map, &enums_map, &type_aliases_map);
+    let enum_ors = render_enum_ors(
+        &provider_fields,
+        &structs_map,
+        &enums_map,
+        &type_aliases_map,
+    );
 
     let common_imports = quote! {
         use serde::{de::DeserializeOwned, Deserialize, Serialize};

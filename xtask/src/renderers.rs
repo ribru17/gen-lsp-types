@@ -141,7 +141,63 @@ pub fn render_with_uri_impls(structs_map: &HashMap<String, Structure>) -> Vec<To
         .collect()
 }
 
+// Match the relationship in the metamodel, including providers with no
+// boolean arm and registrations with no StaticRegistrationOptions mixin.
+fn render_provider(
+    name: &str,
+    union: &OrType,
+    structs: &HashMap<String, Structure>,
+    fields: &HashMap<String, TokenStream>,
+) -> Option<TokenStream> {
+    // The order of the union arms is not a discriminator.
+    let references = || {
+        union.items.iter().filter_map(|item| match item {
+            Type::ReferenceType(r) => structs.get(&r.name),
+            _ => None,
+        })
+    };
+    let extends = |ty: &Structure, base: &str| {
+        ty.extends
+            .iter()
+            .any(|t| matches!(t, Type::ReferenceType(r) if r.name == base))
+    };
+    let registration = references().find(|ty| extends(ty, "TextDocumentRegistrationOptions"))?;
+    let plain = references().find(|ty| {
+        ty.name != "TextDocumentRegistrationOptions" && extends(registration, &ty.name)
+    })?;
+    let boolean = union
+        .items
+        .iter()
+        .any(|ty| matches!(ty, Type::BaseType(b) if matches!(b.name, BaseTypes::Boolean)))
+        .then(|| quote! { , Bool });
+    assert_eq!(
+        union.items.len(),
+        2 + usize::from(boolean.is_some()),
+        "Unsupported provider union in {name}"
+    );
+    // Fail generation if future protocol changes require new wire fields.
+    assert!(registration.properties.is_empty() && registration.extends.len() == 2);
+    let id = match registration.mixins.as_slice() {
+        [] => None,
+        [Type::ReferenceType(r)] if r.name == "StaticRegistrationOptions" => {
+            Some(quote! { , static_registration_options })
+        }
+        _ => panic!("Unexpected registration mixin in {name}"),
+    };
+    let props = fields
+        .get(&plain.name)
+        .unwrap_or_else(|| panic!("Unsupported provider fields in {name}"));
+    let provider = format_ident!("{name}");
+    let base = format_ident!("{}", camel_to_snake(&plain.name));
+    let options = format_ident!("{}", plain.name);
+    let registration = format_ident!("{}", registration.name);
+    Some(quote! {
+        crate::provider::provider!(#provider, #options, #registration { #base #id }, { #props } #boolean);
+    })
+}
+
 pub fn render_enum_ors(
+    provider_fields: &HashMap<String, TokenStream>,
     structs_map: &HashMap<String, Structure>,
     enums_map: &HashMap<String, Enumeration>,
     type_aliases_map: &HashMap<String, TypeAlias>,
@@ -180,6 +236,11 @@ pub fn render_enum_ors(
             .all(|item| is_copyable(item, structs_map, enums_map, type_aliases_map))
         {
             derives.push("Copy");
+        }
+
+        let provider = render_provider(&name, &or_type, structs_map, provider_fields);
+        if provider.is_some() || name == "DocumentFilter" {
+            derives.retain(|d| *d != "Deserialize");
         }
 
         let all_prefixed = or_type.items.iter().all(|item| {
@@ -314,6 +375,7 @@ pub fn render_enum_ors(
                 #(#members),*
             }
 
+            #provider
             #(#impls)*
         });
     }
@@ -823,6 +885,7 @@ fn get_special_property(
 }
 
 pub fn render_structure(
+    provider_fields: &mut HashMap<String, TokenStream>,
     structure: Structure,
     structs_map: &HashMap<String, Structure>,
     enums_map: &HashMap<String, Enumeration>,
@@ -966,6 +1029,15 @@ pub fn render_structure(
             })
         })
         .collect();
+
+    // Reuse the field types resolved above (including union names). The
+    // provider visitor reads workDoneProgress directly instead of flattening.
+    if matches!(mixin_props.as_slice(), [prop] if prop.name == "WorkDoneProgressOptions") {
+        let fields = props_simplified
+            .iter()
+            .map(|(field, ty)| quote! { #field: #ty, });
+        provider_fields.insert(structure.name.clone(), quote! { #(#fields)* });
+    }
 
     properties.extend(mixin_props.clone().into_iter().map(|prop| {
         let name = format_ident!("{}", camel_to_snake(&prop.name));
@@ -1237,5 +1309,47 @@ fn render_type(type_: Type, or_name: &str) -> TokenStream {
             quote! { LspObject }
         }
         t => panic!("Unsupported type: {t:?}"),
+    }
+}
+
+#[cfg(test)]
+mod provider_tests {
+    use super::{HashMap, OrType, Structure, render_provider};
+    use quote::quote;
+    use serde_json::{from_value, json};
+
+    fn render(items: &serde_json::Value) -> String {
+        let union: OrType = from_value(json!({"kind":"or", "items":items})).unwrap();
+        let opts: Structure = from_value(json!({"name":"Options","properties":[]})).unwrap();
+        let reg: Structure = from_value(json!({
+            "name":"Registration","properties":[],
+            "extends":[{"kind":"reference","name":"TextDocumentRegistrationOptions"},
+                       {"kind":"reference","name":"Options"}]
+        }))
+        .unwrap();
+        let structs = HashMap::from([(opts.name.clone(), opts), (reg.name.clone(), reg)]);
+        let fields = HashMap::from([("Options".to_owned(), quote! {})]);
+        render_provider("Example", &union, &structs, &fields)
+            .unwrap()
+            .to_string()
+    }
+
+    #[test]
+    fn provider_detection_ignores_union_order() {
+        let a = json!({"kind":"reference","name":"Options"});
+        let b = json!({"kind":"reference","name":"Registration"});
+        let flag = json!({"kind":"base","name":"boolean"});
+        assert_eq!(render(&json!([a, b])), render(&json!([b, a])));
+        assert_eq!(render(&json!([flag, a, b])), render(&json!([b, a, flag])));
+    }
+
+    #[test]
+    #[should_panic(expected = "Unsupported provider union in Example")]
+    fn new_provider_arms_require_review() {
+        render(&json!([
+            {"kind":"reference","name":"Options"},
+            {"kind":"reference","name":"Registration"},
+            {"kind":"base","name":"string"}
+        ]));
     }
 }

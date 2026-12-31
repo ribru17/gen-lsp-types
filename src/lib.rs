@@ -1,5 +1,7 @@
+mod document_filter;
 mod generated;
 pub mod json_rpc;
+mod provider;
 
 pub use generated::*;
 

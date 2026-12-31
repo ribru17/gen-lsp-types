@@ -37,13 +37,17 @@ impl From<Uri> for BaseUri {
     }
 }
 
-#[derive(Serialize, Deserialize, PartialEq, Debug, Clone, Eq, Hash)]
+#[derive(Serialize, PartialEq, Debug, Clone, Eq, Hash)]
 #[serde(untagged)]
 pub enum CallHierarchyProvider {
     Bool(bool),
     CallHierarchyOptions(CallHierarchyOptions),
     CallHierarchyRegistrationOptions(CallHierarchyRegistrationOptions),
 }
+crate::provider::provider!(
+    CallHierarchyProvider, CallHierarchyOptions, CallHierarchyRegistrationOptions {
+    call_hierarchy_options, static_registration_options }, {}, Bool
+);
 impl From<bool> for CallHierarchyProvider {
     fn from(v: bool) -> Self {
         Self::Bool(v)
@@ -220,13 +224,17 @@ impl From<CodeAction> for CodeActionResponse {
     }
 }
 
-#[derive(Serialize, Deserialize, PartialEq, Debug, Clone, Eq, Hash)]
+#[derive(Serialize, PartialEq, Debug, Clone, Eq, Hash)]
 #[serde(untagged)]
 pub enum ColorProvider {
     Bool(bool),
     DocumentColorOptions(DocumentColorOptions),
     DocumentColorRegistrationOptions(DocumentColorRegistrationOptions),
 }
+crate::provider::provider!(
+    ColorProvider, DocumentColorOptions, DocumentColorRegistrationOptions {
+    document_color_options, static_registration_options }, {}, Bool
+);
 impl From<bool> for ColorProvider {
     fn from(v: bool) -> Self {
         Self::Bool(v)
@@ -335,13 +343,17 @@ impl From<Vec<DeclarationLink>> for DeclarationPartialResponse {
     }
 }
 
-#[derive(Serialize, Deserialize, PartialEq, Debug, Clone, Eq, Hash)]
+#[derive(Serialize, PartialEq, Debug, Clone, Eq, Hash)]
 #[serde(untagged)]
 pub enum DeclarationProvider {
     Bool(bool),
     DeclarationOptions(DeclarationOptions),
     DeclarationRegistrationOptions(DeclarationRegistrationOptions),
 }
+crate::provider::provider!(
+    DeclarationProvider, DeclarationOptions, DeclarationRegistrationOptions {
+    declaration_options, static_registration_options }, {}, Bool
+);
 impl From<bool> for DeclarationProvider {
     fn from(v: bool) -> Self {
         Self::Bool(v)
@@ -449,12 +461,17 @@ impl From<Vec<DefinitionLink>> for DefinitionResponse {
     }
 }
 
-#[derive(Serialize, Deserialize, PartialEq, Debug, Clone, Eq, Hash)]
+#[derive(Serialize, PartialEq, Debug, Clone, Eq, Hash)]
 #[serde(untagged)]
 pub enum DiagnosticProvider {
     DiagnosticOptions(DiagnosticOptions),
     DiagnosticRegistrationOptions(DiagnosticRegistrationOptions),
 }
+crate::provider::provider!(
+    DiagnosticProvider, DiagnosticOptions, DiagnosticRegistrationOptions {
+    diagnostic_options, static_registration_options }, { identifier : Option < String >,
+    inter_file_dependencies : bool, workspace_diagnostics : bool, }
+);
 impl From<DiagnosticOptions> for DiagnosticProvider {
     fn from(v: DiagnosticOptions) -> Self {
         Self::DiagnosticOptions(v)
@@ -555,7 +572,7 @@ impl From<DocumentDiagnosticReportPartialResult> for DocumentDiagnosticReportPro
 /// a notebook cell document.
 ///
 /// @since 3.17.0 - support for NotebookCellTextDocumentFilter.
-#[derive(Serialize, Deserialize, PartialEq, Debug, Clone, Eq, Hash)]
+#[derive(Serialize, PartialEq, Debug, Clone, Eq, Hash)]
 #[serde(untagged)]
 pub enum DocumentFilter {
     TextDocumentFilter(TextDocumentFilter),
@@ -751,13 +768,17 @@ impl From<EditRangeWithInsertReplace> for EditRange {
     }
 }
 
-#[derive(Serialize, Deserialize, PartialEq, Debug, Clone, Eq, Hash)]
+#[derive(Serialize, PartialEq, Debug, Clone, Eq, Hash)]
 #[serde(untagged)]
 pub enum FoldingRangeProvider {
     Bool(bool),
     FoldingRangeOptions(FoldingRangeOptions),
     FoldingRangeRegistrationOptions(FoldingRangeRegistrationOptions),
 }
+crate::provider::provider!(
+    FoldingRangeProvider, FoldingRangeOptions, FoldingRangeRegistrationOptions {
+    folding_range_options, static_registration_options }, {}, Bool
+);
 impl From<bool> for FoldingRangeProvider {
     fn from(v: bool) -> Self {
         Self::Bool(v)
@@ -882,13 +903,17 @@ impl From<Vec<DefinitionLink>> for ImplementationPartialResponse {
     }
 }
 
-#[derive(Serialize, Deserialize, PartialEq, Debug, Clone, Eq, Hash)]
+#[derive(Serialize, PartialEq, Debug, Clone, Eq, Hash)]
 #[serde(untagged)]
 pub enum ImplementationProvider {
     Bool(bool),
     ImplementationOptions(ImplementationOptions),
     ImplementationRegistrationOptions(ImplementationRegistrationOptions),
 }
+crate::provider::provider!(
+    ImplementationProvider, ImplementationOptions, ImplementationRegistrationOptions {
+    implementation_options, static_registration_options }, {}, Bool
+);
 impl From<bool> for ImplementationProvider {
     fn from(v: bool) -> Self {
         Self::Bool(v)
@@ -922,13 +947,18 @@ impl From<Vec<DefinitionLink>> for ImplementationResponse {
     }
 }
 
-#[derive(Serialize, Deserialize, PartialEq, Debug, Clone, Eq, Hash)]
+#[derive(Serialize, PartialEq, Debug, Clone, Eq, Hash)]
 #[serde(untagged)]
 pub enum InlayHintProvider {
     Bool(bool),
     InlayHintOptions(InlayHintOptions),
     InlayHintRegistrationOptions(InlayHintRegistrationOptions),
 }
+crate::provider::provider!(
+    InlayHintProvider, InlayHintOptions, InlayHintRegistrationOptions {
+    inlay_hint_options, static_registration_options }, { resolve_provider : Option < bool
+    >, }, Bool
+);
 impl From<bool> for InlayHintProvider {
     fn from(v: bool) -> Self {
         Self::Bool(v)
@@ -1009,13 +1039,17 @@ impl From<InlineValueEvaluatableExpression> for InlineValue {
     }
 }
 
-#[derive(Serialize, Deserialize, PartialEq, Debug, Clone, Eq, Hash)]
+#[derive(Serialize, PartialEq, Debug, Clone, Eq, Hash)]
 #[serde(untagged)]
 pub enum InlineValueProvider {
     Bool(bool),
     InlineValueOptions(InlineValueOptions),
     InlineValueRegistrationOptions(InlineValueRegistrationOptions),
 }
+crate::provider::provider!(
+    InlineValueProvider, InlineValueOptions, InlineValueRegistrationOptions {
+    inline_value_options, static_registration_options }, {}, Bool
+);
 impl From<bool> for InlineValueProvider {
     fn from(v: bool) -> Self {
         Self::Bool(v)
@@ -1106,13 +1140,18 @@ impl From<Vec<InlayHintLabelPart>> for Label {
     }
 }
 
-#[derive(Serialize, Deserialize, PartialEq, Debug, Clone, Eq, Hash)]
+#[derive(Serialize, PartialEq, Debug, Clone, Eq, Hash)]
 #[serde(untagged)]
 pub enum LinkedEditingRangeProvider {
     Bool(bool),
     LinkedEditingRangeOptions(LinkedEditingRangeOptions),
     LinkedEditingRangeRegistrationOptions(LinkedEditingRangeRegistrationOptions),
 }
+crate::provider::provider!(
+    LinkedEditingRangeProvider, LinkedEditingRangeOptions,
+    LinkedEditingRangeRegistrationOptions { linked_editing_range_options,
+    static_registration_options }, {}, Bool
+);
 impl From<bool> for LinkedEditingRangeProvider {
     fn from(v: bool) -> Self {
         Self::Bool(v)
@@ -1216,13 +1255,17 @@ impl From<MarkupContent> for Message {
     }
 }
 
-#[derive(Serialize, Deserialize, PartialEq, Debug, Clone, Eq, Hash)]
+#[derive(Serialize, PartialEq, Debug, Clone, Eq, Hash)]
 #[serde(untagged)]
 pub enum MonikerProvider {
     Bool(bool),
     MonikerOptions(MonikerOptions),
     MonikerRegistrationOptions(MonikerRegistrationOptions),
 }
+crate::provider::provider!(
+    MonikerProvider, MonikerOptions, MonikerRegistrationOptions { moniker_options }, {},
+    Bool
+);
 impl From<bool> for MonikerProvider {
     fn from(v: bool) -> Self {
         Self::Bool(v)
@@ -1577,13 +1620,17 @@ impl From<Vec<String>> for Section {
     }
 }
 
-#[derive(Serialize, Deserialize, PartialEq, Debug, Clone, Eq, Hash)]
+#[derive(Serialize, PartialEq, Debug, Clone, Eq, Hash)]
 #[serde(untagged)]
 pub enum SelectionRangeProvider {
     Bool(bool),
     SelectionRangeOptions(SelectionRangeOptions),
     SelectionRangeRegistrationOptions(SelectionRangeRegistrationOptions),
 }
+crate::provider::provider!(
+    SelectionRangeProvider, SelectionRangeOptions, SelectionRangeRegistrationOptions {
+    selection_range_options, static_registration_options }, {}, Bool
+);
 impl From<bool> for SelectionRangeProvider {
     fn from(v: bool) -> Self {
         Self::Bool(v)
@@ -1651,12 +1698,18 @@ impl From<LspObject> for SemanticTokensOptionsRange {
     }
 }
 
-#[derive(Serialize, Deserialize, PartialEq, Debug, Clone, Eq, Hash)]
+#[derive(Serialize, PartialEq, Debug, Clone, Eq, Hash)]
 #[serde(untagged)]
 pub enum SemanticTokensProvider {
     SemanticTokensOptions(SemanticTokensOptions),
     SemanticTokensRegistrationOptions(SemanticTokensRegistrationOptions),
 }
+crate::provider::provider!(
+    SemanticTokensProvider, SemanticTokensOptions, SemanticTokensRegistrationOptions {
+    semantic_tokens_options, static_registration_options }, { legend :
+    SemanticTokensLegend, range : Option < SemanticTokensOptionsRange >, full : Option <
+    Full >, }
+);
 impl From<SemanticTokensOptions> for SemanticTokensProvider {
     fn from(v: SemanticTokensOptions) -> Self {
         Self::SemanticTokensOptions(v)
@@ -1814,13 +1867,17 @@ impl From<Vec<DefinitionLink>> for TypeDefinitionPartialResponse {
     }
 }
 
-#[derive(Serialize, Deserialize, PartialEq, Debug, Clone, Eq, Hash)]
+#[derive(Serialize, PartialEq, Debug, Clone, Eq, Hash)]
 #[serde(untagged)]
 pub enum TypeDefinitionProvider {
     Bool(bool),
     TypeDefinitionOptions(TypeDefinitionOptions),
     TypeDefinitionRegistrationOptions(TypeDefinitionRegistrationOptions),
 }
+crate::provider::provider!(
+    TypeDefinitionProvider, TypeDefinitionOptions, TypeDefinitionRegistrationOptions {
+    type_definition_options, static_registration_options }, {}, Bool
+);
 impl From<bool> for TypeDefinitionProvider {
     fn from(v: bool) -> Self {
         Self::Bool(v)
@@ -1854,13 +1911,17 @@ impl From<Vec<DefinitionLink>> for TypeDefinitionResponse {
     }
 }
 
-#[derive(Serialize, Deserialize, PartialEq, Debug, Clone, Eq, Hash)]
+#[derive(Serialize, PartialEq, Debug, Clone, Eq, Hash)]
 #[serde(untagged)]
 pub enum TypeHierarchyProvider {
     Bool(bool),
     TypeHierarchyOptions(TypeHierarchyOptions),
     TypeHierarchyRegistrationOptions(TypeHierarchyRegistrationOptions),
 }
+crate::provider::provider!(
+    TypeHierarchyProvider, TypeHierarchyOptions, TypeHierarchyRegistrationOptions {
+    type_hierarchy_options, static_registration_options }, {}, Bool
+);
 impl From<bool> for TypeHierarchyProvider {
     fn from(v: bool) -> Self {
         Self::Bool(v)
